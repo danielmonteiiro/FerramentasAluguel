@@ -437,26 +437,24 @@ public class telaAddReservas extends javax.swing.JFrame {
         LocalDate dateLocacao = LocalDate.parse(dataLocacao.getText(), formatter);
         LocalDate datePrevisao = LocalDate.parse(dataPrevisao.getText(), formatter);
 
-FerramentaDAO ferramentasDAO = new FerramentaDAO(); // Criar um DAO para manipular ferramentas
+        FerramentaDAO ferramentasDAO = new FerramentaDAO(); // Criar um DAO para manipular ferramentas
 
-List<Ferramentas> listFerramentas = new ArrayList<>();
-for (int i = 0; i < tabelaFerramentaSEL.getRowCount(); i++) {
-    String nomeFerramenta = tabelaFerramentaSEL.getValueAt(i, 0).toString();
-    double precoFerramenta = Double.parseDouble(tabelaFerramentaSEL.getValueAt(i, 1).toString());
+        List<Ferramentas> listFerramentas = new ArrayList<>();
+        for (int i = 0; i < tabelaFerramentaSEL.getRowCount(); i++) {
+            String nomeFerramenta = tabelaFerramentaSEL.getValueAt(i, 0).toString();
+            double precoFerramenta = Double.parseDouble(tabelaFerramentaSEL.getValueAt(i, 1).toString());
 
-    // Busca no banco antes de criar uma nova
-    Ferramentas ferramenta = ferramentasDAO.buscarPorNome(nomeFerramenta);
-    if (ferramenta == null) {
-        ferramenta = new Ferramentas();
-        ferramenta.setNome(nomeFerramenta);
-        ferramenta.setPreco_diaria(precoFerramenta);
+            // Busca no banco.
+            Ferramentas ferramenta = ferramentasDAO.buscarPorNome(nomeFerramenta);
 
-        ferramenta = ferramentasDAO.salvar(ferramenta); // Persistir no banco
-    }
-
-    listFerramentas.add(ferramenta);
-}
-
+            // Se a ferramenta não for encontrada, exibe um erro e para o processo.
+            if (ferramenta == null) {
+                JOptionPane.showMessageDialog(null, "Ferramenta '" + nomeFerramenta + "' não encontrada no cadastro. A venda não pode ser concluída.");
+                return; // Sai do método
+            }
+            // Se a ferramenta foi encontrada, ela é adicionada à lista.
+            listFerramentas.add(ferramenta);
+        }
 
 // Verifica se há ferramentas na lista
         if (listFerramentas.isEmpty()) {
@@ -465,16 +463,14 @@ for (int i = 0; i < tabelaFerramentaSEL.getRowCount(); i++) {
         }
 
 // Busca o cliente pelo CPF
-// Criando objeto Cliente e associando à reserva
         ClienteDAO dao = new ClienteDAO();
-        Clientes clientes = new Clientes();    
+        Clientes clientes = new Clientes();
         int RetornarID = dao.getIdClientePorCPF(cpfCliente);
-        clientes.setId(RetornarID );
-        
+        clientes.setId(RetornarID);
 
 // Verifica se o cliente foi encontrado
-        if (clientes == null) {
-            JOptionPane.showMessageDialog(null, "Cliente não encontrado");
+        if (clientes.getId() == 0) { // Assume que o ID 0 significa que não foi encontrado
+            JOptionPane.showMessageDialog(null, "Cliente não encontrado.");
             return;
         }
 
@@ -488,6 +484,8 @@ for (int i = 0; i < tabelaFerramentaSEL.getRowCount(); i++) {
 
         ReservasDAO reservasdao = new ReservasDAO();
         reservasdao.cadastrarReserva(reservas);
+        JOptionPane.showMessageDialog(null, "Reserva cadastrada com sucesso!.");
+        
 
 // Limpa os campos da tela
         txtCPF.setText("");
@@ -495,7 +493,6 @@ for (int i = 0; i < tabelaFerramentaSEL.getRowCount(); i++) {
         dataPrevisao.setText("");
         comboBox.setSelectedIndex(-1);
         tabelaFerramentaSEL.setRowCount(0);
-
     }//GEN-LAST:event_btaFinalizarCompraActionPerformed
 
     /**

@@ -9,6 +9,7 @@ br\com\aluguel\ferramentasaluguel\model\Reservas.class
 br\com\aluguel\ferramentasaluguel\view\telaAddReservas$7.class
 br\com\aluguel\ferramentasaluguel\view\telaaddcliente$1.class
 br\com\aluguel\ferramentasaluguel\view\telaEditarCliente$1.class
+br\com\aluguel\ferramentasaluguel\dao\GenericDAO.class
 br\com\aluguel\ferramentasaluguel\view\telahome$5.class
 br\com\aluguel\ferramentasaluguel\view\telaAddReservas$4.class
 br\com\aluguel\ferramentasaluguel\view\telaEditarFerramenta.class

@@ -9,6 +9,7 @@ import br.com.aluguel.ferramentasaluguel.model.Clientes;
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import java.util.logging.Logger;
 
 /**
  *
@@ -83,9 +84,10 @@ public class telaListaClientes extends javax.swing.JFrame {
      */
     public void PreencherTabelaNome(String nome) {
         try {
+            Logger logger = Logger.getLogger(getClass().getName());
             ClienteDAO dao = new ClienteDAO();
             List<Clientes> listar = dao.listar(nome);
-            System.out.println("Total de clientes: " + listar.size()); // Adicione isso para depuração
+            logger.info("Total de clientes: " + listar.size()); // Adicione isso para depuração
 
             if (nome.equals("")) {
                 JOptionPane.showMessageDialog(null, "Escreva um nome para pesquisar");
@@ -289,7 +291,7 @@ public class telaListaClientes extends javax.swing.JFrame {
         if (selectLinha != -1) {
             DefaultTableModel modeloTabela = (DefaultTableModel) tabela.getModel();
 
-            String idClientes = (String) tabela.getValueAt(selectLinha, 0);
+            String idClientes = String.valueOf(tabela.getValueAt(selectLinha, 0));
             int id = Integer.parseInt(idClientes); // Converte String do id para INT
 
             ClienteDAO dao = new ClienteDAO();

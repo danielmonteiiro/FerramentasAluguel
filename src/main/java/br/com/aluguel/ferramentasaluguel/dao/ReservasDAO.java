@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package br.com.aluguel.ferramentasaluguel.dao;
 
 import br.com.aluguel.ferramentasaluguel.model.Reservas;
@@ -11,37 +7,43 @@ import jakarta.persistence.TypedQuery;
 import java.util.List;
 
 /**
+ * Classe DAO (Data Access Object) para a entidade Reservas. Esta classe foi
+ * refatorada para seguir o Princípio da Responsabilidade Única (SRP), herdando
+ * a lógica de gerenciamento de transações da JPA da classe GenericDAO.
  *
  * @author danie
  */
-public class ReservasDAO {
-    
-    
+public class ReservasDAO extends GenericDAO<Reservas, Integer> {
+
+    /**
+     * Cadastra uma nova reserva no banco de dados. A lógica de persistência e
+     * gerenciamento de transação é delegada ao método `salvar` da classe pai,
+     * GenericDAO, eliminando a duplicação de código.
+     *
+     * @param reserva O objeto Reservas a ser cadastrado.
+     */
     public void cadastrarReserva(Reservas reserva) {
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-            em.getTransaction().begin();
-            em.persist(reserva);
-            em.getTransaction().commit();
-        } catch (Exception e) {
-            em.getTransaction().rollback();
-            throw e;
-        } finally {
-            JPAUtil.closeEntityManager();
-        }
+        this.salvar(reserva);
     }
-    
+
+    /**
+     * Lista todas as reservas cadastradas no banco de dados. O gerenciamento do
+     * EntityManager é tratado pelo método `getEntityManager` da classe pai,
+     * garantindo que o recurso seja sempre fechado.
+     *
+     * @return Uma lista de todos os objetos Reservas.
+     */
     public List<Reservas> listarTodas() {
-        EntityManager em = JPAUtil.getEntityManager();
+        EntityManager em = getEntityManager();
         try {
             String textoQuery = "SELECT r FROM Reservas r";
             TypedQuery<Reservas> consulta = em.createQuery(textoQuery, Reservas.class);
             return consulta.getResultList();
         } finally {
-            em.close(); // Fecha o EntityManager
+            JPAUtil.closeEntityManager();
         }
     }
-
-
-
+    
+    
 }
+

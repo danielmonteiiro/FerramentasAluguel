@@ -15,44 +15,28 @@ import java.util.List;
  *
  * @author danie
  */
-public class FerramentaDAO {
+public class FerramentaDAO extends GenericDAO<Ferramentas, Integer> {
 
     /**
-     * Adiciona uma nova ferramenta ao banco de dados.
+     * Adiciona uma nova ferramenta ao banco de dados. A lógica de persistência
+     * e gerenciamento de transação é delegada ao método `salvar` da classe pai,
+     * GenericDAO.
      *
      * @param f Objeto Ferramentas a ser cadastrado.
      */
     public void cadastrarFerramenta(Ferramentas f) {
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-            em.getTransaction().begin();
-            em.persist(f);
-            em.getTransaction().commit();
-        } catch (Exception e) {
-            em.getTransaction().rollback();
-            throw e;
-        } finally {
-            JPAUtil.closeEntityManager();
-        }
+        this.salvar(f);
     }
 
     /**
-     * Exclui uma ferramenta com base no ID.
+     * Exclui uma ferramenta com base no ID. A lógica de exclusão e
+     * gerenciamento de transação é delegada ao método `excluir` da classe pai,
+     * GenericDAO.
      *
      * @param f Objeto Ferramentas a ser excluído.
      */
     public void excluirFerramenta(Ferramentas f) {
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-            em.getTransaction().begin();
-            em.remove(em.contains(f) ? f : em.merge(f));
-            em.getTransaction().commit();
-        } catch (Exception e) {
-            em.getTransaction().rollback();
-            throw e;
-        } finally {
-            JPAUtil.closeEntityManager();
-        }
+        this.excluir(f);
     }
 
     /**
@@ -73,7 +57,8 @@ public class FerramentaDAO {
 
     /**
      * Lista todas as ferramentas cadastradas no banco de dados, com opção de
-     * filtrar por nome.
+     * filtrar por nome. O gerenciamento do EntityManager é tratado pelo método
+     * `getEntityManager` da classe pai, eliminando a duplicação de código.
      *
      * @param nome String usada para filtrar as ferramentas pelo nome. Se vazia,
      * retorna todas as ferramentas.
@@ -81,13 +66,13 @@ public class FerramentaDAO {
      * todos, se nenhum filtro for aplicado).
      */
     public List<Ferramentas> listar(String nome) {
-        EntityManager em = JPAUtil.getEntityManager();
+        EntityManager em = getEntityManager();
         try {
             String textoQuery = "SELECT f FROM Ferramentas f";
             if (!nome.isEmpty()) {
                 textoQuery += " WHERE f.nome LIKE :nome";
             }
-            Query consulta = em.createQuery(textoQuery);
+            Query consulta = em.createQuery(textoQuery, Ferramentas.class);
             if (!nome.isEmpty()) {
                 consulta.setParameter("nome", "%" + nome + "%");
             }
@@ -98,13 +83,15 @@ public class FerramentaDAO {
     }
 
     /**
-     * Retorna o nome e o preço de uma ferramenta pelo nome.
+     * Retorna o nome e o preço de uma ferramenta pelo nome. O gerenciamento do
+     * EntityManager é tratado pelo método `getEntityManager` da classe pai,
+     * eliminando a duplicação de código.
      *
      * @param nome O nome da ferramenta a ser buscada.
      * @return Lista de objetos com nome e preço das ferramentas encontradas.
      */
     public List<Object[]> buscarNomePreco(String nome) {
-        EntityManager em = JPAUtil.getEntityManager();
+        EntityManager em = getEntityManager();
         try {
             String textoQuery = "SELECT f.nome, f.preco_diaria FROM Ferramentas f WHERE f.nome LIKE :nome";
             Query consulta = em.createQuery(textoQuery);
@@ -114,30 +101,28 @@ public class FerramentaDAO {
             JPAUtil.closeEntityManager();
         }
     }
-    
-    
+
     /**
-     * Atualiza as informações de uma ferramentas do banco de dados,
+     * Atualiza as informações de uma ferramenta do banco de dados. A lógica de
+     * atualização e gerenciamento de transação é delegada ao método `atualizar`
+     * da classe pai, GenericDAO.
      *
      * @param f O objeto ferramenta com as informações atualizadas.
      */
     public void atualizarFerramenta(Ferramentas f) {
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-            em.getTransaction().begin();
-            em.merge(f);
-            em.getTransaction().commit();
-        } catch (Exception e) {
-            em.getTransaction().rollback();
-            throw e;
-        } finally {
-            JPAUtil.closeEntityManager();
-        }
+        this.atualizar(f);
     }
-    
-    
+
+    /**
+     * Busca uma ferramenta por nome no banco de dados. O gerenciamento do
+     * EntityManager é tratado pelo método `getEntityManager` da classe pai.
+     *
+     * @param nome O nome da ferramenta a ser buscada.
+     * @return O objeto Ferramentas correspondente, ou null se não for
+     * encontrado.
+     */
     public Ferramentas buscarPorNome(String nome) {
-        EntityManager em = JPAUtil.getEntityManager();
+        EntityManager em = getEntityManager();
         try {
             return em.createQuery("SELECT f FROM Ferramentas f WHERE f.nome = :nome", Ferramentas.class)
                     .setParameter("nome", nome)
@@ -145,17 +130,8 @@ public class FerramentaDAO {
         } catch (NoResultException e) {
             return null;
         } finally {
-            em.close();
+            JPAUtil.closeEntityManager();
         }
-    }
-
-    public Ferramentas salvar(Ferramentas ferramenta) {
-        EntityManager em = JPAUtil.getEntityManager();
-        em.getTransaction().begin();
-        ferramenta = em.merge(ferramenta); // Salva e retorna a ferramenta com ID gerado
-        em.getTransaction().commit();
-        em.close();
-        return ferramenta;
     }
 
 }
