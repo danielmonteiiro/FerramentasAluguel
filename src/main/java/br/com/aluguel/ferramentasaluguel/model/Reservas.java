@@ -25,6 +25,7 @@ import java.util.List;
 @Entity
 @Table(name = "reservas")
 public class Reservas {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
@@ -44,7 +45,6 @@ public class Reservas {
             inverseJoinColumns = @JoinColumn(name = "fk_ferramenta")
     )
     private List<Ferramentas> ferramentas = new ArrayList<>();
-
 
     // Getters and Setters
     public int getId() {
@@ -87,8 +87,6 @@ public class Reservas {
         this.cliente = cliente;
     }
 
-
-
     public List<Ferramentas> getFerramentas() {
         return ferramentas;
     }
@@ -96,24 +94,32 @@ public class Reservas {
     public void setFerramentas(List<Ferramentas> ferramentas) {
         this.ferramentas = ferramentas;
     }
-    
-    @Override
-public String toString() {
-    return "Reservas{" +
-            "id=" + id +
-            ", data_locacao=" + data_locacao +
-            ", data_prevista=" + data_prevista +
-            ", preco_total=" + preco_total +
-            ", cliente=" + (cliente != null ? cliente.getNome() : "Nenhum") + // Evita NullPointerException
-            ", ferramentas=" + getFerramentasNomes() +
-            '}';
-}
 
-private String getFerramentasNomes() {
-    if (ferramentas == null || ferramentas.isEmpty()) {
-        return "Nenhuma";
+    @Override
+    public String toString() {
+        return "Reservas{"
+                + "id=" + id
+                + ", data_locacao=" + data_locacao
+                + ", data_prevista=" + data_prevista
+                + ", preco_total=" + preco_total
+                + ", cliente=" + (cliente != null ? cliente.getNome() : "Nenhum")
+                + // Evita NullPointerException
+                ", ferramentas=" + getFerramentasNomes()
+                + '}';
     }
-    return ferramentas.stream().map(Ferramentas::getNome).toList().toString();
-}
+
+    private String getFerramentasNomes() {
+        if (ferramentas == null || ferramentas.isEmpty()) {
+            return "Nenhuma";
+        }
+        return ferramentas.stream().map(Ferramentas::getNome).toList().toString();
+    }
+
+    public long calcularDuracaoDias() {
+        if (data_locacao != null && data_prevista != null) {
+            return java.time.temporal.ChronoUnit.DAYS.between(data_locacao, data_prevista);
+        }
+        return 0;
+    }
 
 }
