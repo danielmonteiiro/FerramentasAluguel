@@ -116,4 +116,11 @@ private String getFerramentasNomes() {
     return ferramentas.stream().map(Ferramentas::getNome).toList().toString();
 }
 
+    public long calcularDuracaoDias() {
+        if (data_locacao != null && data_prevista != null) {
+            return java.time.temporal.ChronoUnit.DAYS.between(data_locacao, data_prevista);
+        }
+        return 0;
+    }
+
 }
